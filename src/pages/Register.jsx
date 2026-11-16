@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { auth, isFirebaseConfigured } from '../utils/firebase';
+import { upsertUserProfile } from '../utils/adminService';
 import Logo from '../components/Logo';
 
 const authErrors = {
@@ -113,6 +114,30 @@ export default function Register() {
           displayName: name.trim(),
         });
       }
+      // Simpan profil user ke Firestore untuk manajemen admin
+      await upsertUserProfile(credential.user.uid, {
+        uid: credential.user.uid,
+        displayName: name.trim() || '',
+        email: email.trim(),
+        isAdmin: false,
+        createdAt: new Date(),
+      });
+
+      // Sinkronkan akun baru ke database PHP (MySQL / SQLite) agar muncul di Dashboard Admin
+      try {
+        await fetch('http://localhost:8000/api/auth/sync_user.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            role: 'user',
+          }),
+        });
+      } catch (phpErr) {
+        console.warn('Gagal sinkron akun ke PHP backend:', phpErr);
+      }
+
       navigate(from, { replace: true });
     } catch (authError) {
       setError(authErrors[authError.code] || authError.message || 'Gagal mendaftarkan akun. Silakan coba lagi.');

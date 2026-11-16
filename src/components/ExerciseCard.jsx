@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, Dumbbell, Target, ChevronRight, CheckCircle2 } from 'lucide-react';
+import ExerciseImage from './ExerciseImage';
 
 const difficultyColors = {
   beginner: 'badge-accent',
@@ -25,16 +26,14 @@ export default function ExerciseCard({ exercise, isCompleted = false }) {
 
       {/* Image */}
       <div className="relative h-44 overflow-hidden bg-bg-secondary">
-        <img
+        <ExerciseImage
           src={exercise.image}
           alt={exercise.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
-          onError={(e) => {
-            e.target.style.display = 'none';
-          }}
+          muscleGroup={exercise.muscleGroup}
+          name={exercise.name}
+          imgClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg-card/80 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg-card/80 via-transparent to-transparent pointer-events-none" />
 
         {/* Badges on image */}
         <div className="absolute bottom-3 left-3 flex gap-2">

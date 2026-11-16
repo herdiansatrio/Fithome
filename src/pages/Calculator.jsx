@@ -43,11 +43,10 @@ export default function Calculator() {
               aria-selected={activeTab === id}
               onClick={() => handleTabChange(id)}
               id={`tab-${id}`}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-heading font-semibold transition-all duration-200 ${
-                activeTab === id
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-heading font-semibold transition-all duration-200 ${activeTab === id
                   ? 'bg-accent text-bg-primary shadow-glow-sm'
                   : 'text-text-secondary hover:text-text-primary'
-              }`}
+                }`}
             >
               <Icon size={14} />
               {label}
@@ -56,7 +55,7 @@ export default function Calculator() {
         </div>
 
         {/* Calculator Panel */}
-        <div className="card p-6 md:p-8">
+        <div className="card p-6 md:p-8 ">
           {activeTab === 'bmi' && (
             <div role="tabpanel" aria-labelledby="tab-bmi">
               <h2 className="font-heading font-bold text-lg text-text-primary mb-1">Body Mass Index (BMI)</h2>

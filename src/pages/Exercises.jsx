@@ -4,14 +4,36 @@ import { Search } from 'lucide-react';
 import ExerciseCard from '../components/ExerciseCard';
 import ExerciseFilters from '../components/ExerciseFilters';
 import SectionHeading from '../components/SectionHeading';
-import { exercises } from '../data/exercises';
+import { exercises as fallbackExercises } from '../data/exercises';
+import { getExercises } from '../utils/phpApiService';
 
 export default function Exercises() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [exercisesList, setExercisesList] = useState(fallbackExercises);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [muscleGroup, setMuscleGroup] = useState(searchParams.get('group') || 'all');
   const [difficulty, setDifficulty] = useState('all');
   const [equipment, setEquipment] = useState('all');
+
+  // Ambil data latihan dinamis dari Backend PHP (MySQL / SQLite)
+  useEffect(() => {
+    let isMounted = true;
+    getExercises()
+      .then((data) => {
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          setExercisesList(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('Gagal mengambil data dari PHP Backend, menggunakan fallback lokal:', err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => { isMounted = false; };
+  }, []);
 
   // Sync URL params untuk group filter dari homepage
   useEffect(() => {
@@ -28,18 +50,18 @@ export default function Exercises() {
   }, []);
 
   const filtered = useMemo(() => {
-    return exercises.filter((ex) => {
-      const matchSearch =
-        !search ||
-        ex.name.toLowerCase().includes(search.toLowerCase()) ||
-        ex.muscleGroupLabel.toLowerCase().includes(search.toLowerCase()) ||
-        ex.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()));
-      const matchGroup = muscleGroup === 'all' || ex.muscleGroup === muscleGroup;
-      const matchDiff = difficulty === 'all' || ex.difficulty === difficulty;
-      const matchEquip = equipment === 'all' || ex.equipment === equipment;
-      return matchSearch && matchGroup && matchDiff && matchEquip;
-    });
-  }, [search, muscleGroup, difficulty, equipment]);
+      return exercisesList.filter((ex) => {
+        const matchSearch =
+          !search ||
+          ex.name.toLowerCase().includes(search.toLowerCase()) ||
+        (ex.muscleGroupLabel || '').toLowerCase().includes(search.toLowerCase()) ||
+          (Array.isArray(ex.tags) && ex.tags.some((t) => t.toLowerCase().includes(search.toLowerCase())));
+        const matchGroup = muscleGroup === 'all' || ex.muscleGroup === muscleGroup;
+        const matchDiff = difficulty === 'all' || ex.difficulty === difficulty;
+        const matchEquip = equipment === 'all' || ex.equipment === equipment;
+        return matchSearch && matchGroup && matchDiff && matchEquip;
+      });
+  }, [exercisesList, search, muscleGroup, difficulty, equipment]);
 
   const handleReset = () => {
     setSearch('');

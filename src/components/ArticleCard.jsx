@@ -1,5 +1,13 @@
 import { Clock, ArrowRight } from 'lucide-react';
 
+const BACKEND_URL = 'http://localhost:8000';
+
+function normalizeArticleImage(src) {
+  if (!src) return null;
+  if (src.startsWith('/uploads/')) return BACKEND_URL + src;
+  return src;
+}
+
 const categoryColors = {
   protein: 'bg-orange-400/20 text-orange-400 border-orange-400/30',
   carbs: 'bg-yellow-400/20 text-yellow-400 border-yellow-400/30',
@@ -22,7 +30,7 @@ export default function ArticleCard({ article, onClick }) {
       {/* Image */}
       <div className="relative h-44 overflow-hidden bg-bg-secondary">
         <img
-          src={article.image}
+          src={normalizeArticleImage(article.image)}
           alt={article.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
@@ -33,9 +41,8 @@ export default function ArticleCard({ article, onClick }) {
         <div className="absolute inset-0 bg-gradient-to-t from-bg-card/80 via-transparent to-transparent" />
         {/* Category badge */}
         <span
-          className={`absolute top-3 left-3 badge border text-xs ${
-            categoryColors[article.category] || 'badge-neutral'
-          }`}
+          className={`absolute top-3 left-3 badge border text-xs ${categoryColors[article.category] || 'badge-neutral'
+            }`}
         >
           {article.categoryLabel}
         </span>

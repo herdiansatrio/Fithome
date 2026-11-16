@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import ArticleCard from '../components/ArticleCard';
-import { articles, articleCategories } from '../data/articles';
+import { articles as fallbackArticles, articleCategories } from '../data/articles';
+import { getArticles } from '../utils/phpApiService';
 
 const categoryColors = {
   protein: 'text-orange-400 bg-orange-400/10 border-orange-400/30',
@@ -14,14 +15,31 @@ const categoryColors = {
 };
 
 export default function Nutrition() {
+  const [articlesList, setArticlesList] = useState(fallbackArticles);
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedArticle, setSelectedArticle] = useState(null);
 
-  const filtered = articles.filter(
+    // Ambil data artikel dinamis dari PHP Backend (MySQL / SQLite)
+    useEffect(() => {
+      let isMounted = true;
+      getArticles()
+        .then((data) => {
+          if (isMounted && Array.isArray(data) && data.length > 0) {
+            setArticlesList(data);
+          }
+        })
+        .catch((err) => {
+          console.warn('Gagal memuat artikel dari PHP Backend, menggunakan fallback:', err);
+        });
+
+      return () => { isMounted = false; };
+    }, []);
+
+  const filtered = articlesList.filter(
     (a) => activeCategory === 'all' || a.category === activeCategory
   );
 
-  const currentIdx = selectedArticle ? articles.findIndex((a) => a.id === selectedArticle.id) : -1;
+  const currentIdx = selectedArticle ? articlesList.findIndex((a) => a.id === selectedArticle.id) : -1;
 
   return (
     <div className="section">
@@ -38,11 +56,10 @@ export default function Nutrition() {
             <button
               key={cat.value}
               onClick={() => setActiveCategory(cat.value)}
-              className={`px-4 py-2 rounded-xl border text-sm font-heading font-semibold transition-all duration-200 ${
-                activeCategory === cat.value
+              className={`px-4 py-2 rounded-xl border text-sm font-heading font-semibold transition-all duration-200 ${activeCategory === cat.value
                   ? 'bg-accent text-bg-primary border-accent shadow-glow-sm'
                   : 'bg-bg-card border-border text-text-secondary hover:border-accent/40 hover:text-text-primary'
-              }`}
+                }`}
             >
               {cat.label}
             </button>
